@@ -1,0 +1,9 @@
+: R/src/dsml-recovery.ts:241-271/949-1003; synthetic declared-tool recovery vector.
+data: {"id":"fixture-dsml","model":"fixture-model","choices":[{"index":0,"delta":{"content":"<｜DSML｜function_calls><｜DSML｜invoke name=\"mock\"><｜DSML｜parameter name=\"args\">{\"emotion\":\"happy\"}</｜DSML｜parameter>"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"</｜DSML｜invoke></｜DSML｜function_calls>"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]
+

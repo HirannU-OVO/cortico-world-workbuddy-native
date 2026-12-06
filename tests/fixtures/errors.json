@@ -1,0 +1,24 @@
+{
+  "source": "Recorded sanitized protocol vectors: PLAN-v3 §5.3/8.1; R/src/upstream.ts:1631-1704 and R/src/queue.ts:60-127. No live account data.",
+  "cases": [
+    { "status": 402, "body": "payment required", "kind": "quota" },
+    { "status": 200, "body": { "error": { "data": { "code": "14018", "msg": "Credits exhausted." } } }, "kind": "quota" },
+    { "status": 429, "body": { "code": 6004, "msg": "将在 2026-12-06 02:30:30 UTC+8 重置" }, "kind": "account-rate" },
+    { "status": 429, "body": { "code": 14003, "msg": "Wait about a minute, or switch to a less busy model." }, "kind": "model-busy" },
+    { "status": 200, "body": { "code": 6020, "queue_position": 12, "queue_size": 90 }, "kind": "model-queue" },
+    { "status": 500, "body": { "code": 6021 }, "kind": "model-queue" },
+    { "status": 429, "body": { "code": 6022 }, "kind": "model-queue" },
+    { "status": 200, "body": { "code": 12153, "msg": "Offline user session not found" }, "kind": "auth-invalid" },
+    { "status": 401, "body": "<html>openresty 401 Authorization Required</html>", "kind": "gateway-auth" },
+    { "status": 403, "body": "<html>apisix</html>", "kind": "gateway-auth" },
+    { "status": 403, "body": { "code": "11140", "displayMsg": "账号存在异常行为，已被限制使用" }, "kind": "account-restricted" },
+    { "status": 400, "body": { "code": 11140, "msg": "request illegal" }, "kind": "content-reject" },
+    { "status": 200, "body": { "error": { "code": 11128, "msg": "conversation id missing" } }, "kind": "channel-reject" },
+    { "status": 400, "body": { "code": 11129 }, "kind": "invalid-request" },
+    { "status": 404, "body": { "msg": "not found" }, "kind": "model-unavailable" },
+    { "status": 429, "body": { "msg": "too many requests" }, "kind": "soft-rate" },
+    { "status": 503, "body": "busy", "kind": "server" },
+    { "status": 200, "body": { "code": 10001 }, "kind": "invalid-request" },
+    { "status": 400, "body": { "request_id": "fixture_14003_12153_14018" }, "kind": "invalid-request" }
+  ]
+}

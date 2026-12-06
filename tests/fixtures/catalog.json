@@ -1,0 +1,12 @@
+{
+  "source": "R/src/upstream.ts:5584-5620,5716-5758 directory test vector, recorded with synthetic ids.",
+  "models": [
+    { "id": "fixture-a", "name": "Fixture A", "maxInputTokens": 8192, "maxOutputTokens": 1024, "supportsToolCall": true },
+    { "id": "fixture-b", "name": "Fixture B", "maxInputTokens": 4096, "maxOutputTokens": 512 },
+    { "id": "auto", "name": "Router", "maxInputTokens": 4096, "maxOutputTokens": 512 },
+    { "id": "fixture-disabled", "disabled": true, "maxInputTokens": 4096, "maxOutputTokens": 512 },
+    { "id": "fixture-media", "tags": ["text-to-image"], "maxInputTokens": 4096, "maxOutputTokens": 512 },
+    { "id": "fixture-malformed", "maxInputTokens": 0, "maxOutputTokens": 512 }
+  ],
+  "agents": [{ "name": "cli", "models": ["fixture-a", "fixture-disabled", "auto", "fixture-media"] }]
+}

@@ -1,0 +1,12 @@
+{
+  "source": "PLAN-v3 §4.2 regression vector, stored with its original wire strings.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "args": { "type": "object" },
+      "items": { "type": "array" },
+      "text": { "type": "string" }
+    }
+  },
+  "raw": "{\"args\":\"{\\\"emotion\\\":\\\"happy\\\",\\\"deeper\\\":\\\"{\\\\\\\"keep\\\\\\\":true}\\\"}\",\"items\":\"[1,2]\",\"text\":\"{\\\"keep\\\":\\\"as text\\\"}\"}"
+}

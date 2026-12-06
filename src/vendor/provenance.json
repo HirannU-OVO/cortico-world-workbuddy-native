@@ -1,0 +1,56 @@
+{
+  "upstream": "dsh-connect-workbuddy",
+  "version": "5.37.0",
+  "commit": "c6053b71998a49d67e1f41bbd13aceba152e4c92",
+  "inputSha256": {
+    "src/upstream.ts": "3254424ece57ae2697627cf5a85a0c69fec7133fa76de5833fd9801185d67780",
+    "src/dsml-recovery.ts": "f238dbda289cb150c03b82c3c09caf1b3f98585b82a951e416613d19d638ba70",
+    "src/device-id.ts": "787d07c94e3d97af8d4bc6e36425a507f7285cefeeeaf6dab011d23c41216e92",
+    "src/off-thinking.ts": "c3720280a89f495a38c0feee1d05ac6c91579688e5ddaae28a7c35064443838c",
+    "src/oauth.ts": "075b0e830c7a3d8eb1287da1fb0fa9d557cc886dc60aee941c4cfd77407b9b58",
+    "src/probe.ts": "ffe5055721fa277dbed10c445ea1f3714184c7b8485b56349e38b83810522933",
+    "LICENSE": "8664487c9d35a29305726e57264eddc5287bb1254a2153d0a91cfec7c5ff27cb"
+  },
+  "ports": [
+    {
+      "file": "src/vendor/body.js",
+      "source": [
+        "src/upstream.ts"
+      ],
+      "ranges": "src/upstream.ts:2750-4454,4573-5197",
+      "sha256": "9de859da0737656e9d953ba15a99dbf2f37dbe7d68269492609f1b63f23aa09b"
+    },
+    {
+      "file": "src/vendor/dsml-recovery.js",
+      "source": [
+        "src/dsml-recovery.ts"
+      ],
+      "ranges": "src/dsml-recovery.ts:1-2407",
+      "sha256": "3680bccc172f47bb75b603ddb84f0690107da343f659feca09ae21c6f4243ba3"
+    },
+    {
+      "file": "src/vendor/device-id.js",
+      "source": [
+        "src/device-id.ts"
+      ],
+      "ranges": "src/device-id.ts:1-100",
+      "sha256": "ba45bfdac26a056489e949f56dca7f8bcd63a9a5eae5b207310fbfe5d5a730b9"
+    },
+    {
+      "file": "src/vendor/off-thinking.js",
+      "source": [
+        "src/off-thinking.ts"
+      ],
+      "ranges": "src/off-thinking.ts:1-211",
+      "sha256": "de78b23ef70522e9a48d17072901f76151b7a05c80f49d2e5fadff7efe2b3c5d"
+    },
+    {
+      "file": "src/vendor/headers.js",
+      "source": [
+        "src/upstream.ts"
+      ],
+      "ranges": "src/upstream.ts:1932-1973,2032-2098,2254-2467,2523-2577,2599-2625 (+ UA constants)",
+      "sha256": "e6b93b75ac570dfa315190230ce83eb70d2220eee616d78ac8c55cefc4763f79"
+    }
+  ]
+}

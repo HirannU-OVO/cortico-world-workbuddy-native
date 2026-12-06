@@ -1,0 +1,69 @@
+{
+  "name": "cortico-world-workbuddy-native",
+  "version": "0.1.0-dev7",
+  "type": "module",
+  "description": "In-process WorkBuddy World and explicitly assembled Cortico Provider.",
+  "license": "MIT",
+  "author": "HirannU",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HirannU-OVO/cortico-world-workbuddy-native.git"
+  },
+  "homepage": "https://github.com/HirannU-OVO/cortico-world-workbuddy-native#readme",
+  "bugs": {
+    "url": "https://github.com/HirannU-OVO/cortico-world-workbuddy-native/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/main/index.js",
+  "types": "./dist/main/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/main/index.d.ts",
+      "default": "./dist/main/index.js"
+    },
+    "./provider": {
+      "types": "./dist/main/provider.d.ts",
+      "default": "./dist/main/provider.js"
+    }
+  },
+  "keywords": [
+    "cortico-world",
+    "workbuddy"
+  ],
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "WorkBuddy 原生",
+    "describe": "describe.json",
+    "webUiClient": "dist/webui.js",
+    "webUiStyle": "dist/webui.css"
+  },
+  "files": [
+    "dist",
+    "describe.json",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/install-without-host-patch.md",
+    "docs/model-config-boundary.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "test:mutation": "node scripts/mutation.mjs",
+    "check:pii": "node scripts/check-pii.mjs",
+    "release:local": "node scripts/release.mjs",
+    "check:archives": "node scripts/archives.mjs",
+    "test:acceptance": "node scripts/acceptance.mjs",
+    "prepack": "npm run build && npm run check:pii"
+  },
+  "dependencies": {
+    "koffi": "2.14.1"
+  },
+  "allowScripts": {
+    "koffi@2.14.1": true
+  }
+}
