@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-workbuddy-native",
-  "version": "0.1.0-dev8",
+  "version": "0.1.0-dev9",
   "type": "module",
   "description": "In-process WorkBuddy World and explicitly assembled Cortico Provider.",
   "license": "MIT",
@@ -38,7 +38,8 @@
     "displayName": "WorkBuddy 原生",
     "describe": "describe.json",
     "webUiClient": "dist/webui.js",
-    "webUiStyle": "dist/webui.css"
+    "webUiStyle": "dist/webui.css",
+    "tags": ["unofficial-api", "requires-key", "external-setup", "experimental"]
   },
   "files": [
     "dist",

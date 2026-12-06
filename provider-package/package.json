@@ -1,6 +1,6 @@
 {
   "name": "cortico-provider-workbuddy-native",
-  "version": "0.1.0-dev8",
+  "version": "0.1.0-dev9",
   "type": "module",
   "description": "WorkBuddy native text/tool Provider for Cortico: in-Core DPAPI vault, native chat/SSE, model catalogue. Loads as a standalone provider extension; requires no host source patch.",
   "license": "MIT",
@@ -29,7 +29,8 @@
     "kind": "provider",
     "api": 6,
     "webUiClient": "./dist/webui.js",
-    "webUiStyle": "./dist/webui.css"
+    "webUiStyle": "./dist/webui.css",
+    "tags": ["unofficial-api", "requires-key", "external-setup", "experimental"]
   },
   "files": [
     "index.js",
@@ -37,6 +38,6 @@
     "LICENSE"
   ],
   "dependencies": {
-    "cortico-world-workbuddy-native": "0.1.0-dev8"
+    "cortico-world-workbuddy-native": "0.1.0-dev9"
   }
 }
