@@ -219,6 +219,7 @@ export class WorkBuddyClient extends BaseProvider {
                 attempt.charges = priceUsage(attempt.meters, quotes, attempt.serviceTier); attempts.push(attempt);
                 runtime.attemptAudit.push({ attemptId: attempt.id, generationId, accountId, credentialVersion: lease.version,
                   model, outcome: attempt.outcome, error: attempt.outcome === 'failed' || attempt.outcome === 'aborted' ? lastError.kind : null,
+                  startedAt: attempt.startedAt, elapsedMs: attempt.elapsedMs, attempt: attempt.ordinal + 1,
                   ...(switchedFrom ? { switchedFrom, failoverReason } : {}),
                   ...(switchedFromModel ? { switchedFromModel, modelFailoverReason } : {}) });
                 if (runtime.attemptAudit.length > 1000) runtime.attemptAudit.splice(0, runtime.attemptAudit.length - 1000);

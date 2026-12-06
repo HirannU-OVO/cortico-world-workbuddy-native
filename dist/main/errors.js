@@ -20,6 +20,33 @@ export function isErrorEnvelope(value) {
   return (code !== undefined && code !== 0 && code !== 200) || Boolean(value.error) || value.type === 'error';
 }
 
+// 一次性诊断（2026-12-06）：把上游错误说明脱敏后带进 detail，供宿主日志定位 11115/11133。
+// 只取 msg/message 文字，不取 headers/token；值一律按最坏情况脱敏并封顶长度。
+export function redactUpstreamMessage(text, maximum = 500) {
+  if (typeof text !== 'string') {
+    try { text = JSON.stringify(text); } catch { return ''; }
+  }
+  return text.slice(0, maximum)
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g, '<jwt>')
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer <redacted>')
+    .replace(/\bsk-[A-Za-z0-9_-]{10,}/gi, '<api-key>')
+    .replace(/\b(?:accessToken|refreshToken|apiKey|password|secret)\b\s*[:=]\s*\S+/gi, '<credential-redacted>')
+    .replace(/\b1[3-9]\d{9}\b/g, '<mobile>')
+    .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, '<email>')
+    .replace(/[A-Za-z0-9+/]{60,}={0,2}/g, '<blob>');
+}
+
+function upstreamMessage(body) {
+  let raw = body;
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw); } catch { return redactUpstreamMessage(raw); }
+  }
+  if (!object(raw)) return '';
+  const msg = raw.msg ?? raw.message ?? raw.error?.msg ?? raw.error?.message
+    ?? raw.displayMsg?.zh ?? raw.displayTips?.zh;
+  return typeof msg === 'string' ? redactUpstreamMessage(msg) : '';
+}
+
 export function retryAfterAt(value, now = Date.now()) {
   if (typeof value !== 'string' || value.trim() === '') return null;
   if (/^\d+(?:\.\d+)?$/.test(value.trim())) return now + Number(value) * 1000;
@@ -117,6 +144,8 @@ export function classifyFailure({ status = 0, body = '', headers, phase = 'chat'
   else if (status >= 400 || (code !== undefined && code !== 0 && code !== 200)) kind = 'invalid-request';
   else kind = status === 0 ? 'network' : 'protocol';
   const result = { kind, status, ...(code === undefined ? {} : { code }) };
+  const diagnosticMessage = upstreamMessage(body);
+  if (diagnosticMessage) result.upstreamMessage = diagnosticMessage;
   const cooldown = COOLDOWN_POLICY[kind];
   if (cooldown) {
     const header = headers?.get ? headers.get('retry-after') : headers?.['retry-after'];

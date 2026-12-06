@@ -2,7 +2,7 @@
   "name": "cortico-provider-workbuddy-native",
   "version": "0.1.0",
   "type": "module",
-  "description": "推荐安装：单包即可在 Coopanion 内启用 WorkBuddy 原生供应商、DPAPI 多账号池、防失联模型降级与完整管理台；如需侧栏 World 入口与只读工具可按需补装同名 World 包。",
+  "description": "【警示：含 WorkBuddy 非官方接口方案，多号或高频调用可能触发风控，导致账号受限甚至封禁，风险自负】推荐单包安装：Coopanion 内启用 WorkBuddy 原生供应商、DPAPI 多账号池、防失联降级与完整管理台。",
   "os": [
     "win32"
   ],
@@ -31,7 +31,7 @@
   "cortico": {
     "kind": "provider",
     "api": 6,
-    "displayName": "WorkBuddy 原生",
+    "displayName": "WorkBuddy 账号池",
     "describe": "describe.json",
     "webUiClient": "./dist/webui.js",
     "webUiStyle": "./dist/webui.css",
@@ -43,14 +43,15 @@
     ],
     "locales": {
       "zh": {
-        "displayName": "WorkBuddy 原生",
-        "description": "推荐单包安装：自带完整账号池、扫码登录、防失联模型降级与任务管理台，无需改宿主源码，装好即可直接使用。"
+        "displayName": "WorkBuddy 账号池",
+        "description": "【警示：含 WorkBuddy 非官方接口方案，多号或高频调用可能触发风控，导致账号受限甚至封禁，风险自负】推荐单包安装：自带账号池、扫码登录、防失联降级与任务管理台，装好即用。"
       },
       "en": {
-        "displayName": "WorkBuddy Native",
-        "description": "Recommended single-package install: WorkBuddy native LLM provider with built-in account pool, offline QR sign-in, priority fallback, and console."
+        "displayName": "WorkBuddy Account Pool",
+        "description": "[Warning: uses non-official WorkBuddy APIs; multi-account or high-frequency calls may trigger risk control and suspend or ban accounts; use at your own risk] Recommended single-package install: built-in account pool, offline QR sign-in, priority fallback and console."
       }
-    }
+    },
+    "icon": "./icon.png"
   },
   "files": [
     "index.js",
@@ -58,7 +59,8 @@
     "describe.json",
     "LICENSE",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "icon.png"
   ],
   "dependencies": {
     "cortico-world-workbuddy-native": "0.1.0"

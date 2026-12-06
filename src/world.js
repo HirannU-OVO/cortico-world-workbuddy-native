@@ -102,7 +102,7 @@ export class WorkBuddyWorld {
   async stop() { await this.runtime.stop(); }
   webUi() {
     return {
-      label: 'WorkBuddy 原生',
+      label: 'WorkBuddy',
       lamps: [{ label: '原生运行', state: this.runtime.running ? 'online' : 'offline', hint: '本地挂载状态；不代表在线认证已验证' }],
       panels: [{ id: 'status', title: 'WorkBuddy 原生 · 账号池', getMethods: ['snapshot', 'doctor'] }],
       invoke: async (panel, method, args) => {
