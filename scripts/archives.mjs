@@ -56,7 +56,7 @@ export async function verifyArchive(directory, archive) {
 }
 export async function verifyArchives(root) {
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-  assert.match(pkg.version, /^0\.1\.0-dev[1-9]\d*$/);
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
   const main = await verifyArchive(root, join(root, pkg.name + '-' + pkg.version + '.tgz'));
   const provider = await verifyArchive(join(root, 'provider-package'), join(root, 'cortico-provider-workbuddy-native-' + pkg.version + '.tgz'));
   assert.equal(provider.pkg.version, pkg.version);

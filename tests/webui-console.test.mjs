@@ -523,3 +523,40 @@ test('credits display rounds noisy floats cleanly to at most two decimal places'
   assert.match(rendered, /72h 风险：10\.43/);
   assert.doesNotMatch(rendered, /1234\.5678|10\.4299|0\.30000/);
 });
+
+test('overview detects missing companion extension and triggers /api/extensions/install in both World and Provider pages', async t => {
+  const installedCalls = [];
+  const worldData = panelFixture();
+  const extState = [
+    { name: 'cortico-world-workbuddy-native', version: '0.1.0', installedVersion: '0.1.0', kind: 'world', loaded: true, state: 'loaded' },
+  ];
+  const worldPanel = await mountPanel(t, route(worldData, ({ path, body }) => {
+    if (path === '/api/extensions') return { extensions: extState };
+    if (path === '/api/extensions/install') {
+      installedCalls.push(body);
+      extState.push({ name: body.name, version: body.version, installedVersion: body.version, kind: 'provider', loaded: false, state: 'pending-restart' });
+      return { ok: true, restartRequired: true };
+    }
+  }));
+  const providerInstallBtn = worldPanel.button('一键补装配套 Provider 扩展');
+  assert.ok(providerInstallBtn && providerInstallBtn.hidden === false);
+  await providerInstallBtn.click();
+  assert.deepEqual(installedCalls[0], { name: 'cortico-provider-workbuddy-native', version: '0.1.0' });
+  assert.equal(providerInstallBtn.hidden, true);
+  assert.match(descendants(worldPanel.root).map(n => n.textContent).join('\n'), /请重启 Coopanion/);
+
+  // Provider standalone page: detects missing World extension and allows optional 1-click install
+  const providerData = panelFixture();
+  const providerCalls = [];
+  const providerExtState = [
+    { name: 'cortico-provider-workbuddy-native', version: '0.1.0', installedVersion: '0.1.0', kind: 'provider', loaded: true, state: 'loaded' },
+  ];
+  const providerPanel = await mountPanel(t, route(providerData, ({ path, body }) => {
+    if (path === '/api/extensions') return { extensions: providerExtState };
+    if (path === '/api/extensions/install') { providerCalls.push(body); return { ok: true, restartRequired: true }; }
+  }), { pageId: 'llm:workbuddy-native' });
+  const worldInstallBtn = providerPanel.button('一键补装配套 World 扩展');
+  assert.ok(worldInstallBtn && worldInstallBtn.hidden === false);
+  await worldInstallBtn.click();
+  assert.deepEqual(providerCalls[0], { name: 'cortico-world-workbuddy-native', version: '0.1.0' });
+});

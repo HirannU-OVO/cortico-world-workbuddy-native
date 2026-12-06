@@ -29,11 +29,13 @@
 
 ---
 
-## 2. 构建与安装双包
+## 2. 安装策略（市场单包 / 源码双包）
 
-本插件由 **两个必须同步且版本完全一致的 npm 包** 组成：
-- 主包（World）：根目录 `package.json`（`cortico-world-workbuddy-native`）
-- 入口包（Provider）：`provider-package/package.json`（`cortico-provider-workbuddy-native`）
+本插件包含两个精确同版本的 npm 包：
+- 供应商入口包（**市场单包推荐**）：`cortico-provider-workbuddy-native`（依赖了主包，装它一个即可完整跑通对话、供应商设置页 5 标签控制台、DPAPI 存储与多模型降级）
+- 世界与核心包（World）：`cortico-world-workbuddy-native`（包含后端核心实现、DPAPI 仓库及可选的侧栏 `World · WorkBuddy 原生` 入口与两个只读工具 `workbuddy_status`/`workbuddy_doctor`）
+
+> 若用户从扩展市场只安装了其中一包（尤其是先装 `cortico-world-workbuddy-native` 导致模型选择器尚未出现供应商），也可直接在管理台「概览」的「配套扩展状态」卡片一键调用宿主 `POST /api/extensions/install` 补装配套包，或由 AI 先检查 `GET http://127.0.0.1:<PORT>/api/extensions` 确认双包状态。
 
 ### 方案 A：离线打 `.tgz` 并安装（最稳妥、无路径依赖问题）
 

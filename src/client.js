@@ -30,6 +30,7 @@ export class WorkBuddyClient extends BaseProvider {
   constructor(name, entry, host, runtime) { super(); Object.assign(this, { name, entry, host, runtime }); }
   async respond(request, options = {}) {
     const runtime = this.runtime;
+    await runtime.ensureStarted?.();
     const entry = structuredClone(options.diagnostic ? this.host.currentEntry?.() ?? this.entry : resolveEndpoint(runtime).entry ?? {});
     const origin = { ...options.origin, instance: this.name, module: 'workbuddy-native', model: entry.spec?.model ?? request.model ?? '',
       compatibilityDomain: options.origin?.compatibilityDomain ?? entry.baseUrl };

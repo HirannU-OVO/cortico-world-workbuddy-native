@@ -390,7 +390,7 @@ const panel = {
     const prefix = 'wb-' + (++panelSequence) + '-';
     const providerPage = ctx.pageId === 'llm:workbuddy-native';
     let endpoint = ctx.scope.instance || 'workbuddy-native';
-    let snapshot = null, detail = null, deployment = null, base = null, dirty = false, conflict = false;
+    let snapshot = null, detail = null, deployment = null, extensionsInfo = null, base = null, dirty = false, conflict = false;
     let pendingDraft = false, submittedDraft = null, refreshing = false, timer = null, refreshTask = null;
     let lastSync = null, fieldSignature = '', poolSignature = '';
     let scanCandidates = [];
@@ -581,6 +581,40 @@ const panel = {
     const warnings = card('overview', '需要关注', '以下状态需要核对，可到「日志与诊断」查看细节。', 'wb-warning-card');
     const warningList = h('ul', 'wb-warning-list'); warnings.append(warningList); warnings.hidden = true;
     actions(warnings).append(button('查看日志与诊断', () => showPage('diagnostics')));
+
+    const companionCard = card('overview', '配套扩展状态', '检查 World 与 Provider 双包是否齐备与版本一致。');
+    const companionMessage = h('p', 'wb-next-message'); companionCard.append(companionMessage);
+    const companionActions = actions(companionCard); companionCard.hidden = true;
+    function companionTarget() {
+      const list = extensionsInfo?.extensions;
+      if (!Array.isArray(list)) return null;
+      const selfPkg = providerPage ? 'cortico-provider-workbuddy-native' : 'cortico-world-workbuddy-native';
+      const companionPkg = providerPage ? 'cortico-world-workbuddy-native' : 'cortico-provider-workbuddy-native';
+      const selfExt = list.find(row => row.name === selfPkg) ?? null;
+      const compExt = list.find(row => row.name === companionPkg && row.state !== 'removed') ?? null;
+      const selfVer = (typeof selfExt?.installedVersion === 'string' && selfExt.installedVersion) || (typeof selfExt?.version === 'string' && selfExt.version) || '';
+      const compVer = (typeof compExt?.installedVersion === 'string' && compExt.installedVersion) || (typeof compExt?.version === 'string' && compExt.version) || '';
+      const missing = !compExt;
+      const pendingRestart = Boolean(compExt && (compExt.state === 'pending-restart' || !compExt.loaded));
+      const mismatch = Boolean(compExt && !pendingRestart && selfVer && compVer && compVer !== selfVer);
+      return { selfPkg, companionPkg, selfExt, compExt, selfVer, compVer, missing, pendingRestart, mismatch };
+    }
+    const installCompanionBtn = button('一键补装配套扩展', () => run(installCompanionBtn, 'install-companion', '一键补装配套扩展', async () => {
+      const state = companionTarget();
+      if (!state) return;
+      const versionSpec = /^[0-9A-Za-z.+-]{1,64}$/.test(state.selfVer) ? state.selfVer : '';
+      const targetLabel = state.companionPkg + (versionSpec ? '@' + versionSpec : '');
+      const actionWord = state.mismatch ? '同步版本' : '补装';
+      if (!await ui.confirm({
+        title: actionWord + '配套 WorkBuddy 扩展',
+        body: '将通过宿主扩展管理器安装「' + targetLabel + '」。安装完成后需要重启 Coopanion 才会加载生效（不会覆盖现有账号与模型配置）。',
+      })) return;
+      await json('/api/extensions/install', { name: state.companionPkg, ...(versionSpec ? { version: versionSpec } : {}) });
+      report('已安装配套扩展「' + targetLabel + '」，请重启 Coopanion 使其加载生效。');
+      record('安装配套扩展', targetLabel);
+      await refresh(true);
+    }), 'primary');
+    companionActions.append(installCompanionBtn);
 
     const nextStep = card('overview', '下一步', '根据当前连接状态，完成必要的配置。'), nextMessage = h('p', 'wb-next-message');
     nextStep.append(nextMessage); const nextActions = actions(nextStep);
@@ -1618,6 +1652,7 @@ const panel = {
       switchToWorkBuddyBtn.disabled = !canActivate;
       save.disabled = !snapshot || (!providerPage && !detail) || conflict || mutating || pendingActions.has('login') || pendingActions.has('import-desktop');
       confirm.disabled = !conflict || mutating; doctor.disabled = pendingActions.has('doctor'); refreshButton.disabled = refreshing || pendingActions.has('refresh');
+      installCompanionBtn.disabled = pendingActions.has('install-companion') || refreshing;
       accountTarget.disabled = !snapshot?.accounts?.length || pendingActions.size > 0; importChoice.disabled = pendingActions.has('import-desktop');
       const formBusy = !lastSync || mutating;
       for (const node of [...fields.values(), model, known, manualChoice, fallbackPick, fallbackManual]) node.disabled = formBusy;
@@ -1733,6 +1768,30 @@ const panel = {
       metricValues.get('已保存模型').textContent = (detail?.entry.spec?.model || '未设置') + (detail?.entry.options?.fallbackModels?.length ? '（备选 ' + detail.entry.options.fallbackModels.length + '）' : '');
       renderSummary();
 
+      const compState = companionTarget();
+      if (!compState || (!compState.missing && !compState.pendingRestart && !compState.mismatch)) {
+        companionCard.hidden = true;
+      } else {
+        companionCard.hidden = false;
+        if (compState.missing) {
+          companionMessage.textContent = providerPage
+            ? '当前以单包 Provider 模式运行，对话、扫码登录、防失联模型链与任务开关已完整可用；如需左侧『World · WorkBuddy 原生』入口及只读诊断工具，可按需一键补装「' + compState.companionPkg + '」。'
+            : '尚未检测到配套 Provider 扩展「' + compState.companionPkg + '」。仅安装 World 包时管理台可用，但模型选择器里不会出现 WorkBuddy 原生供应商；点击下方按钮即可一键补装。';
+          companionCard.classList.toggle('wb-warning-card', !providerPage);
+          installCompanionBtn.hidden = false;
+          installCompanionBtn.textContent = providerPage ? '一键补装配套 World 扩展' : '一键补装配套 Provider 扩展';
+        } else if (compState.mismatch) {
+          companionMessage.textContent = '检测到双包版本不一致（本包 ' + compState.selfVer + ' / 配套包 ' + compState.compVer + '）。建议一键同步后再重启 Coopanion，防止接口契约不匹配。';
+          companionCard.classList.toggle('wb-warning-card', true);
+          installCompanionBtn.hidden = false;
+          installCompanionBtn.textContent = '一键同步配套扩展版本（' + compState.selfVer + '）';
+        } else {
+          companionMessage.textContent = '配套扩展「' + compState.companionPkg + '」已安装或已更新（' + (compState.compVer || '已就绪') + '），请重启 Coopanion 使扩展生效。';
+          companionCard.classList.toggle('wb-warning-card', !providerPage);
+          installCompanionBtn.hidden = true;
+        }
+      }
+
       nextMessage.textContent = !snapshot.enabled ? '先在宿主中启用 WorkBuddy World，再添加账号。' : !detail ? '点击下方「一键创建 WorkBuddy 端点」（或在供应商设置页创建端点），再添加账号。' : !accounts.length ? '先在「账号池」扫码登录或一键导入本机账号，再加入账号池并刷新模型目录。' : !snapshot.ready ? '请核对账号池、账号地域和模型目录；需要时运行只读诊断。' : !deployed?.active ? '连接已经可用。点击「一键切换桌宠到 WorkBuddy」即可热切换主供应商。' : '当前连接已就绪。可以管理账号、调整模型，或执行每日签到与任务。';
       endpointState.textContent = '当前主供应商：' + (deployment?.active ?? '未知') + '\n此端点：' + (!deployed ? '未配置' : deployed.active ? '当前主供应商' : '已配置但未激活') + '\n连接配置：' + stateText(snapshot.configuration?.state) + ' · 连接可用性：' + stateText(snapshot.availability?.state);
       const success = snapshot.generation?.lastSuccess;
@@ -1785,9 +1844,10 @@ const panel = {
           if (signal.aborted) return false;
           const nextEndpoint = !providerPage && nextSnapshot.endpoint ? nextSnapshot.endpoint : endpoint;
           const nextDeployment = await json('/api/providers');
+          const nextExtensions = await json('/api/extensions').catch(() => null);
           let next = null; try { next = await json('/api/providers/' + encodeURIComponent(nextEndpoint)); } catch (error) { if (error.status !== 404) throw error; }
           if (signal.aborted) return false;
-          snapshot = nextSnapshot; deployment = nextDeployment; endpoint = nextEndpoint;
+          snapshot = nextSnapshot; deployment = nextDeployment; extensionsInfo = nextExtensions; endpoint = nextEndpoint;
           if (dirty && detail && next?.revision !== detail.revision) { conflict = true; report('当前已生效选择已变化；本地候选尚未生效。请读取最新版本并重新确认。', true); }
           detail = next;
           if (pendingDraft && !snapshot.editor?.editing && detail && Object.entries(submittedDraft ?? {}).every(([path, value]) => JSON.stringify(atPath(detail.entry, path)) === JSON.stringify(value))) { pendingDraft = false; submittedDraft = null; }

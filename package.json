@@ -1,8 +1,11 @@
 {
   "name": "cortico-world-workbuddy-native",
-  "version": "0.1.0-dev10",
+  "version": "0.1.0",
   "type": "module",
-  "description": "【两个包都要装：本主包 + cortico-provider-workbuddy-native，版本一致】In-process WorkBuddy World and explicitly assembled Cortico Provider.",
+  "description": "WorkBuddy 原生 World 扩展与配套 Provider 控制核心：支持 Windows DPAPI 加密账号池、扫码登录、防失联模型优先级降级与每日任务（安装后可在概览页一键补装配套 Provider）。",
+  "os": [
+    "win32"
+  ],
   "license": "MIT",
   "author": "HirannU",
   "repository": {
@@ -39,7 +42,23 @@
     "describe": "describe.json",
     "webUiClient": "dist/webui.js",
     "webUiStyle": "dist/webui.css",
-    "tags": ["unofficial-api", "requires-key", "external-setup", "experimental"]
+    "tags": [
+      "unofficial-api",
+      "requires-key",
+      "external-setup",
+      "experimental",
+      "requires-extension"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "WorkBuddy 原生",
+        "description": "WorkBuddy 原生账号池、扫码登录、防失联模型优先级降级与任务管理台（如先装本包，打开概览可一键补装配套 Provider 扩展）。"
+      },
+      "en": {
+        "displayName": "WorkBuddy Native",
+        "description": "WorkBuddy native account pool, offline QR sign-in, priority model fallback, and task console (includes one-click companion Provider installer)."
+      }
+    }
   },
   "files": [
     "dist",

@@ -1,8 +1,11 @@
 {
   "name": "cortico-provider-workbuddy-native",
-  "version": "0.1.0-dev10",
+  "version": "0.1.0",
   "type": "module",
-  "description": "【两个包都要装：本 Provider 包 + cortico-world-workbuddy-native，版本一致】WorkBuddy native text/tool Provider for Cortico: in-Core DPAPI vault, native chat/SSE, model catalogue. Requires no host source patch.",
+  "description": "推荐安装：单包即可在 Coopanion 内启用 WorkBuddy 原生供应商、DPAPI 多账号池、防失联模型降级与完整管理台；如需侧栏 World 入口与只读工具可按需补装同名 World 包。",
+  "os": [
+    "win32"
+  ],
   "license": "MIT",
   "author": "HirannU",
   "repository": {
@@ -28,16 +31,36 @@
   "cortico": {
     "kind": "provider",
     "api": 6,
+    "displayName": "WorkBuddy 原生",
+    "describe": "describe.json",
     "webUiClient": "./dist/webui.js",
     "webUiStyle": "./dist/webui.css",
-    "tags": ["unofficial-api", "requires-key", "external-setup", "experimental"]
+    "tags": [
+      "unofficial-api",
+      "requires-key",
+      "external-setup",
+      "experimental"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "WorkBuddy 原生",
+        "description": "推荐单包安装：自带完整账号池、扫码登录、防失联模型降级与任务管理台，无需改宿主源码，装好即可直接使用。"
+      },
+      "en": {
+        "displayName": "WorkBuddy Native",
+        "description": "Recommended single-package install: WorkBuddy native LLM provider with built-in account pool, offline QR sign-in, priority fallback, and console."
+      }
+    }
   },
   "files": [
     "index.js",
     "dist",
-    "LICENSE"
+    "describe.json",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "dependencies": {
-    "cortico-world-workbuddy-native": "0.1.0-dev10"
+    "cortico-world-workbuddy-native": "0.1.0"
   }
 }

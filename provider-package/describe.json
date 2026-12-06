@@ -1,0 +1,17 @@
+{
+  "provider": {
+    "protocols": [
+      "openai-chat"
+    ],
+    "auth": [
+      "oauth"
+    ],
+    "local": false,
+    "input": [
+      "text",
+      "image"
+    ],
+    "title": "WorkBuddy 原生",
+    "description": "Native text/image/tool Provider with encrypted accounts, priority model fallback and bounded same-model pool failover."
+  }
+}

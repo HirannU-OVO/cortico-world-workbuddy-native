@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
 import { resolve, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { TOOL_DESCRIBE } from '../src/describe.js';
+import { TOOL_DESCRIBE, PROVIDER_DESCRIBE, PROVIDER_META } from '../src/describe.js';
 import { packageContract } from './package-contract.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -42,5 +42,7 @@ for (const name of ['webui.js', 'webui.css']) {
   await copyFile(join(root, 'dist', name), join(root, 'provider-package/dist', name));
 }
 await copyFile(join(root, 'LICENSE'), join(root, 'provider-package/LICENSE'));
+await copyFile(join(root, 'CHANGELOG.md'), join(root, 'provider-package/CHANGELOG.md'));
 await writeFile(join(root, 'describe.json'), JSON.stringify({ tools: TOOL_DESCRIBE, events: [] }, null, 2) + '\n');
+await writeFile(join(root, 'provider-package/describe.json'), JSON.stringify({ provider: { ...PROVIDER_DESCRIBE, ...PROVIDER_META } }, null, 2) + '\n');
 console.log('Built ' + copied + ' native ESM files, shared runtime, two-page client and describe.json.');

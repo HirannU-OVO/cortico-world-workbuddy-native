@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { TOOL_DESCRIBE } from '../src/describe.js';
+import { TOOL_DESCRIBE, PROVIDER_DESCRIBE, PROVIDER_META } from '../src/describe.js';
 import { scanDeliverable } from './scan-deliverables.mjs';
 import { packageContract } from './package-contract.mjs';
 import { unpackArchive, verifyArchives } from './archives.mjs';
@@ -50,6 +50,10 @@ for (const file of await files(join(root, 'src'))) {
 }
 const describe = JSON.parse(await readFile(join(root, 'describe.json'), 'utf8'));
 if (JSON.stringify(describe) !== JSON.stringify({ tools: TOOL_DESCRIBE, events: [] })) problems.push('describe.json: stale definition');
+const providerDescribe = JSON.parse(await readFile(join(root, 'provider-package/describe.json'), 'utf8'));
+if (JSON.stringify(providerDescribe) !== JSON.stringify({ provider: { ...PROVIDER_DESCRIBE, ...PROVIDER_META } })) {
+  problems.push('provider-package/describe.json: stale definition');
+}
 const assets = {};
 for (const [kind, directory, js, css] of [['source', 'src/webui', 'client.js', 'style.css'], ['world', 'dist', 'webui.js', 'webui.css'], ['provider', 'provider-package/dist', 'webui.js', 'webui.css']]) {
   assets[kind + '.js'] = await readFile(join(root, directory, js)); assets[kind + '.css'] = await readFile(join(root, directory, css));

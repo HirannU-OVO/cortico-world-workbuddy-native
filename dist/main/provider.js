@@ -6,6 +6,7 @@ import { isAccountId } from './vault.js';
 import { invokeRuntime } from './world.js';
 import { resolveEndpoint } from './endpoint.js';
 import { MANUAL_FAILURE, modelPriorityChain } from './pool.js';
+import { PROVIDER_DESCRIBE, PROVIDER_META } from './describe.js';
 
 export { modelPriorityChain };
 
@@ -116,9 +117,10 @@ function validateEntry(entry) {
 
 // PLAN-v3 §1.3: the World manifest never registers this module; the host must do so explicitly.
 export const WORKBUDDY_PROVIDER = {
-  id: 'workbuddy-native', title: 'WorkBuddy 原生',
-  description: 'Native text/image/tool Provider with encrypted accounts and bounded same-model pool failover.',
-  describe: { protocols: ['openai-chat'], auth: ['oauth'], local: false, input: ['text', 'image'] },
+  id: 'workbuddy-native',
+  title: PROVIDER_META.title,
+  description: PROVIDER_META.description,
+  describe: PROVIDER_DESCRIBE,
   defaultBaseUrl: DEFAULT_CHAT_BASE,
   baseUrlSuggestions: [DEFAULT_CHAT_BASE],
   reasoningTiers: [], effortSuggestions: ['low', 'medium', 'high', 'xhigh', 'max'], serviceTiers: [],
@@ -155,8 +157,10 @@ export const WORKBUDDY_PROVIDER = {
         throw new Error('Unknown WorkBuddy native endpoint');
       }
       if (host.editing && !['snapshot', 'doctor'].includes(method)) throw new Error('Save this endpoint before using native actions');
+      const control = host.instance(name).control;
+      if (typeof control?.ensureStarted === 'function') await control.ensureStarted();
       if (method === 'snapshot') {
-        const status = await invokeRuntime(host.instance(name).control, method, rest, name);
+        const status = await invokeRuntime(control, method, rest, name);
         const draft = host.entries().find((row) => row.name === name)?.entry;
         return { ...status, editor: { editing: host.editing === true, values: {
           kind: 'workbuddy-native', baseUrl: draft?.baseUrl, spec: structuredClone(draft?.spec ?? {}),
@@ -168,7 +172,7 @@ export const WORKBUDDY_PROVIDER = {
               : draft?.options?.jobs?.[key] === true])) },
         } } };
       }
-      return invokeRuntime(host.instance(name).control, method, rest, name);
+      return invokeRuntime(control, method, rest, name);
     },
   }),
   create(name, entry, host) {
@@ -180,6 +184,8 @@ export const WORKBUDDY_PROVIDER = {
     return {
       client: new WorkBuddyClient(name, normalized, host, runtime),
       control: runtime,
+      start: () => runtime.start(),
+      stop: () => runtime.stop(),
       handlesRefusedAttachments: true,
       compatibilityKey: () => ['workbuddy-native', name],
       contextWindow: (model) => [...runtime.catalogs.values()].flatMap((catalog) => catalog.models)

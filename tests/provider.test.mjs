@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BaseProvider } from 'cortico/providers/base.ts';
 import { GenerationError } from 'cortico/core/generation.ts';
 import { WORKBUDDY_PROVIDER } from '../src/provider.js';
+import { runtimeFor } from '../src/runtime.js';
 import { WorkBuddyError } from '../src/errors.js';
 import { buildBody } from '../src/body.js';
-import { setup, fixture, sse, request, credential, schema, jsonResponse } from './helpers.mjs';
+import { setup, fakeNative, fixture, sse, request, credential, schema, jsonResponse, tempDir } from './helpers.mjs';
 
 const deferred = () => { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; };
 const turn = () => new Promise((done) => setTimeout(done, 1));
@@ -249,4 +250,39 @@ test('provider validates and normalizes fallbackModels priority chain', async (t
     }), /Invalid fallbackModels list/);
   }
   assert.equal(WORKBUDDY_PROVIDER.config('workbuddy-native')[0].schema.properties['providers.workbuddy-native.options.fallbackModels'], undefined);
+});
+
+test('standalone Provider works via start() or webUi panel without instantiating World', async (t) => {
+  fakeNative(async () => sse(await fixture('text.sse')));
+  const dir = await tempDir('standalone-provider-');
+  const runtime = runtimeFor(dir);
+  t.after(async () => { await runtime.stop(); await rm(dir, { recursive: true, force: true }); });
+
+  await runtime.start();
+  const acc = await runtime.accounts.save(credential(), 'Standalone account');
+  runtime.catalogs.set(acc.id, { accountId: acc.id, models: [{ id: 'hy4flash-free' }], asOf: new Date().toISOString(), partial: false });
+  await runtime.stop();
+
+  const entry = {
+    kind: 'workbuddy-native',
+    baseUrl: 'https://copilot.tencent.com/v2',
+    spec: { model: 'hy4flash-free', thinking: false },
+    options: { region: 'cn', pool: { mode: 'manual', memberAccountIds: [acc.id], manualAccountId: acc.id } },
+  };
+  await writeFile(join(dir, 'config.json'), JSON.stringify(entry));
+  const fresh = new (runtime.constructor)(dir);
+  const instance = {
+    control: fresh,
+  };
+  // WebUI invoke auto-starts runtime when not explicitly stopped
+  const ui = WORKBUDDY_PROVIDER.webUi({ entries: () => [{ name: 'workbuddy-native', entry }], instance: () => instance });
+  const snap = await ui.invoke('status', 'snapshot', ['workbuddy-native']);
+  assert.equal(snap.state, 'running');
+  assert.equal(snap.availability.state, 'available');
+
+  // Calling stop() explicitly marks stopped and keeps it stopped until explicit start()
+  await fresh.stop();
+  assert.equal(fresh.availability(entry).ready, false);
+  await fresh.start();
+  assert.equal(fresh.availability(entry).ready, true);
 });

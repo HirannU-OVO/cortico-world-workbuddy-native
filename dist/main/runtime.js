@@ -89,12 +89,19 @@ export class WorkBuddyRuntime {
     this.entryReader = null;
     this.starting = null;
     this.stopping = null;
+    this.stoppedExplicitly = false;
   }
   bindEntry(reader) { this.entryReader = reader; }
+  async ensureStarted() {
+    if (!this.running && !this.stoppedExplicitly && !this.stopping) {
+      await this.start();
+    }
+  }
   async start() {
     if (this.running) return;
     if (this.stopping) await this.stopping;
     if (this.starting) return this.starting;
+    this.stoppedExplicitly = false;
     // PLAN-v3 §1.1/1.4: an unusable account must not take down Core or its diagnostic panel.
     // Mount read-only diagnostics even when encryption is unavailable; writes keep their guard.
     const epoch = ++this.epoch;
@@ -138,6 +145,7 @@ export class WorkBuddyRuntime {
   }
   async stop() {
     if (this.stopping) return this.stopping;
+    this.stoppedExplicitly = true;
     this.running = false;
     ++this.epoch;
     this.controller?.abort();
@@ -229,7 +237,7 @@ export class WorkBuddyRuntime {
   }
   availability(entry) {
     if (!entry || entry.kind !== 'workbuddy-native') return { ready: false, reason: '尚未保存 WorkBuddy 端点' };
-    if (!this.running) return { ready: false, reason: '请先启用 WorkBuddy 原生 World' };
+    if (!this.running) return { ready: false, reason: '请先启用 WorkBuddy 原生 World 或打开管理台启动 Provider' };
     if (!nativeFacts().encryption) return { ready: false, reason: '系统加密不可用' };
     const chain = modelPriorityChain(entry);
     if (!chain.length) {
