@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-workbuddy-native",
-  "version": "0.1.0-dev7",
+  "version": "0.1.0-dev8",
   "type": "module",
   "description": "In-process WorkBuddy World and explicitly assembled Cortico Provider.",
   "license": "MIT",
@@ -47,6 +47,7 @@
     "THIRD_PARTY_NOTICES.md",
     "README.md",
     "CHANGELOG.md",
+    "docs/AI-INSTALL.md",
     "docs/install-without-host-patch.md",
     "docs/model-config-boundary.md"
   ],

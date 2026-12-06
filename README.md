@@ -1,8 +1,10 @@
-# cortico-world-workbuddy-native（`0.1.0-dev7`）
+# cortico-world-workbuddy-native（`0.1.0-dev8`）
 
-> **配套套件说明**：`cortico-world-workbuddy-native`（主包，World API 6）与 `cortico-provider-workbuddy-native`（薄 Provider 入口包，精确锁定同版本主包）必须同步安装并启用；两包均无需修改 Coopanion / Cortico 宿主源码。
+> **配套双包说明**：本扩展由 **`cortico-world-workbuddy-native`**（主包，World API 6）与 **`cortico-provider-workbuddy-native`**（薄 Provider 入口包，精确锁定同版本主包）共同组成。**两包必须保持版本一致并同步安装启用**；无需修改任何 Coopanion / Cortico 宿主源码。
+>
+> **🤖 用 AI 助手一键帮你装？** 直接把 [`docs/AI-INSTALL.md`](docs/AI-INSTALL.md) 喂给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor 等），让它按规范自动完成检查、构建、部署与自检。
 
-面向 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion) / Cortico 桌面宠物框架的 WorkBuddy 原生多账号与对话扩展：在 Core 进程内通过 Windows DPAPI 加密存储多账号凭证，直接对接 WorkBuddy 原生对话/SSE/工具/推理协议，并提供账号池优先级调度、跨模型自动降级、离线扫码登录、本机加密缓存导入与每日自动化任务控制台。
+面向 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion) / Cortico 桌面宠物框架的 WorkBuddy 原生多账号与对话扩展：在 Core 进程内通过 Windows DPAPI 加密存储多账号凭证，直接对接 WorkBuddy 原生对话 / SSE / 工具 / 推理协议，并提供账号池优先级调度、多模型防失联自动降级、离线扫码登录、本机加密缓存导入与每日自动化任务控制台。
 
 ---
 
@@ -40,51 +42,97 @@
 
 ---
 
-## 安装与快速上手
+## 安装指南（两步走）
 
-### 1. 构建与打包（可选，源码目录执行）
+### 前置条件
 
-```bash
-npm ci
-npm run build
-npm run check:pii
-npm test
-```
+1. **操作系统**：Windows（用于 `Crypt32` DPAPI CurrentUser 加密存储凭据）；
+2. **Coopanion 宿主**：支持 Cortico World API 6 与独立 `kind: provider` 扩展；
+3. **Node.js**：`>= 22`（从源码构建或运行测试时需要）；
+4. **账号来源（二选一）**：
+   - 本机已安装并登录过 WorkBuddy 桌面客户端（或 DSH Vault），可直接一键扫描导入；
+   - 或安装后直接在面板内使用 **离线二维码 / 浏览器授权** 登录。
 
-如需生成离线安装 `.tgz` 包，可运行 `npm run release:local`，产物为同版本的 `cortico-world-workbuddy-native-<version>.tgz` 与 `cortico-provider-workbuddy-native-<version>.tgz`。
+### 方式一：从源码构建并打包安装（推荐）
 
-### 2. 安装两个扩展
+1. **克隆仓库并构建、校验、打包**：
 
-将同版本主包与 Provider 包放入 Coopanion 本地扩展目录（或通过宿主扩展管理器从 `.tgz` 安装）并重启宿主：
+   ```bash
+   git clone https://github.com/HirannU-OVO/cortico-world-workbuddy-native.git
+   cd cortico-world-workbuddy-native
+   npm ci
+   npm run build
+   npm run check:pii
+   npm test
+   npm run release:local
+   ```
 
-```text
-%COOPANION_DIR%/data/extensions/local/cortico-world-workbuddy-native/
-%COOPANION_DIR%/data/extensions/local/cortico-provider-workbuddy-native/
-```
+   执行完成后会在根目录生成同版本的两个安装包：
+   - `cortico-world-workbuddy-native-<version>.tgz`
+   - `cortico-provider-workbuddy-native-<version>.tgz`
 
-### 3. 初始化端点与激活
+2. **将两个包放进 Coopanion 扩展目录（或使用宿主「从本地包安装」）**：
 
-1. 打开 **WorkBuddy 原生** 管理台（概览页），若尚未创建端点，点击 **「一键创建 WorkBuddy 端点」**；
-2. 前往 **「账号池」**，通过 **「原生网页登录」**（本地生成离线 SVG 二维码与系统浏览器链接）、**「一键全部导入并加入池」**（支持本机 WorkBuddy Desktop 加密缓存与 DSH Vault）或 **「JSON 导入 / 导出」** 添加个人账号；
-3. 前往 **「模型与请求」** 刷新目录与拥挤度，点击目标模型的 **「设为当前模型」**，并在 **「模型优先级与自动降级（防失联）」** 中添加备选模型顺序后保存；
-4. 回到 **「概览」** 点击 **「一键切换桌宠到 WorkBuddy」** 热切换当前主供应商。
+   若你的 Coopanion 支持直接从 `.tgz` 安装扩展，依次安装以上两个包即可；若手动放置本地目录，目标路径为（`<COOPANION_DIR>` 为你的 Coopanion 根目录）：
+
+   ```text
+   <COOPANION_DIR>/data/extensions/local/cortico-world-workbuddy-native/
+   <COOPANION_DIR>/data/extensions/local/cortico-provider-workbuddy-native/
+   ```
+
+   > **重要依赖提示**：手动拷贝目录时，必须保证主包的 `dependencies`（`koffi`）已安装，且 `cortico-provider-workbuddy-native` 能通过 Node ESM 正常解析 `import ... from 'cortico-world-workbuddy-native/provider'`（例如在主包目录内已安装依赖，或使用官方打包后的 `.tgz` 安装；开发联调时可通过目录符号链接将 `node_modules/cortico-world-workbuddy-native` 指向主包根目录）。**两包版本号必须完全一致。**
+
+3. **在 Coopanion 中启用扩展并重启宿主**
+   - 在扩展管理中启用 `cortico-world-workbuddy-native` 与 `cortico-provider-workbuddy-native`；
+   - **彻底关闭所有 `Coopanion.exe` 进程后再从桌面快捷方式或启动脚本重新拉起**，确保 Core 进程重新加载新扩展。
+
+### 方式二：交由 AI 助手全自动安装
+
+把仓库中的 [`docs/AI-INSTALL.md`](docs/AI-INSTALL.md) 路径或链接发给你的 AI 助手，告诉它你的 Coopanion 安装目录，即可让 AI 按红线规范完成构建、安装、只读自检与配置写入。
 
 ---
 
-## 工具与面板接口
+## 首次配置与使用教程
 
-### World 暴露工具（只读）
+打开 Coopanion 设置窗口 → 左侧进入 **「World · WorkBuddy 原生」** 管理台，按顶部 5 个标签页顺序操作即可：
+
+### 第一步：在「概览」创建端点
+- 若尚未存在 `workbuddy-native` 端点，先点击 **「一键创建 WorkBuddy 端点」**（创建不会抢占你当前正在用的主供应商，请放心操作）。
+
+### 第二步：在「账号池」添加本人账号并编池
+支持三种接入方式：
+1. **一键全部导入并加入池（最省事）**：自动扫描本机 WorkBuddy 桌面客户端加密缓存（`WBEV1`）及本机 DSH Vault，一次导入多个 CN / Global 账号；
+2. **原生网页登录**：点击后本地生成离线 SVG 二维码与授权链接，用手机或系统浏览器扫码登录；
+3. **JSON 转移（导入 / 导出）**：用于跨设备迁移同地域账号。
+
+账号导入后：
+- 勾选要参与池调度的账号并可调整优先级（`上移 / 下移`）；
+- **选号模式**默认推荐 **`auto`**（优先消耗 72 小时内即将过期或重置的积分，同池多号限流/配额不足时自动轮换）。
+
+### 第三步：在「模型与请求」选择主模型与防失联备选链
+1. 选择当前操作账号，点击 **「刷新本账号目录」** 与 **「刷新模型拥挤度」**；
+2. 列表会明确区分 **`限时免费`**、**`免费`** 与 **折后倍率** 徽章；
+3. 在你想作为主力模型的行末点击 **「设为当前模型」**（已激活的模型按钮会高亮禁用显示 **「当前使用中」**）；
+4. 在下方的 **「模型优先级与自动降级（防失联）」** 卡片添加备选模型顺序（例如：`#1` 限时免费模型 `hy4flash-free` → `#2` `deepseek-v4.1-flash` → `#3` `glm-5.3-flash`）：
+   - 当限免模型触发每日额度上限时，系统**仅隔离冷却该账号的该限免模型**（不误封同账号下的付费模型），在尚未输出正文前自动按优先级切到 `#2` / `#3` 模型续聊，防止桌宠断联；
+5. 如需向支持识图的模型发送图片，开启 **「启用图片输入（多模态）」**，最后点击 **「保存账号和模型」**。
+
+### 第四步：在「签到与任务」按需开启后台任务
+- 所有自动写入型后台任务（**自动每日签到 / 自动成长活跃打卡 / 自动领取成长里程碑 / 自动扫领补偿与礼包**）**默认全部关闭**；
+- 仅在明确需要并知悉前述风险提示后，再于面板中按需切换（支持热生效），或点击面板中的单次批量按钮手动触发。
+
+### 第五步：回到「概览」测试并热切换主供应商
+- 先在宿主「供应商设置」里点一次连通性测试确认返回正常；
+- 返回管理台「概览」，点击 **「一键切换桌宠到 WorkBuddy」**（需手动确认），即完成无缝切换。
+
+---
+
+## World 只读工具
 
 | 工具名 | 参数 | 说明 |
 | --- | --- | --- |
-| `workbuddy_status` | `{}` | 返回当前端点配置、可用性、账号池、额度与任务状态快照。 |
-| `workbuddy_doctor` | `{}` | 执行只读健康诊断（加密后端、Desktop 解密、部署激活、账号就绪度等）。 |
-
-### 面板主要能力
-
-- **账号管理**：`login`（离线 SVG QR + 浏览器授权）、`cancel-login`、`import-desktop.scan`、`import-desktop`、`import-desktop.all`、`desktop.sync`、`transfer.export` / `transfer.preview` / `transfer.import`、`account.probe`、`account.rename`、`account.delete`、`cooldown.clear`。
-- **目录与容灾**：`models.refresh`（区分 `限时免费` / `免费` / 折后倍率与限免时段）、`busy.refresh`（模型拥挤度）、`credits.refresh`（72h 到期/重置统计）、`prices.refresh`、`queue.refresh`；支持按主模型与备选模型优先级链在限免额度耗尽、限流、繁忙、排队或超时时自动顺延切换。
-- **每日任务与福利**：`jobs.configure`（5 项热生效开关，默认全部关闭）、`activities.refresh`、`daily.checkinAll`、`daily.growthActivityAll`、`daily.claimAll`、`daily.benefitsAll`、`benefits.claim`。
+| `workbuddy_status` | `{}` | 返回当前端点配置、可用性、账号池、积分汇总与任务状态快照。 |
+| `workbuddy_doctor` | `{}` | 执行只读健康诊断（DPAPI 加密后端、Desktop 解密能力、部署激活、账号就绪度等）。 |
 
 ---
 
@@ -116,7 +164,8 @@ npm test
 
 ## 常见排障 (FAQ)
 
-- **无法运行测试或提示缺少 `CORTICO_COMPANION_ROOT`**：在源码目录运行 `npm test` 时，脚本会自动定位相邻 `Coopanion` 目录中的 Cortico 框架；若安装在自定义路径，请设置环境变量 `CORTICO_COMPANION_ROOT`（以及可选的 `CORTICO_TEST_NODE`）。
+- **装好扩展重启后，供应商列表里找不到 WorkBuddy 原生**：请检查两个扩展包（`world` 与 `provider`）是否**均已启用**且版本完全一致，以及 `cortico-provider-workbuddy-native` 是否能解析到 `cortico-world-workbuddy-native/provider` 导出；同时注意清理残留后台 `Coopanion.exe` 进程后再重启。
+- **无法运行测试或提示缺少 `CORTICO_COMPANION_ROOT`**：在源码目录运行 `npm test` 时，脚本会自动从相邻 `Coopanion` 目录定位 Cortico 框架；若安装在自定义路径，请设置环境变量 `CORTICO_COMPANION_ROOT`（以及可选的 `CORTICO_TEST_NODE`）。
 - **Desktop 本地加密缓存解密提示失败**：请确认本机已安装并登录过 WorkBuddy 桌面端，且当前 Windows 用户权限正常；若无法定位可执行文件，可通过环境变量 `WORKBUDDY_APP_EXECUTABLE` 指定路径，或在「日志与诊断」运行只读诊断查看详情。
 - **保存配置时提示冲突（HTTP 409）**：说明端点配置在另一处被保存更新过；点击底部 **「读取最新版本并重新确认候选」** 即可保留当前表单修改并同步最新 `revision` 后再次保存。
 
@@ -133,7 +182,7 @@ npm test
 
 | 上游项目 / 规范 | 用途 | 许可 |
 | --- | --- | --- |
-| [`dsh-connect-workbuddy`](https://github.com/dingminhua/dsh-connect-workbuddy) | 协议、请求头、设备指纹、DSML 恢复与隐私脱敏规则参考（详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)） | MIT |
+| [`dsh-connect-workbuddy`](https://github.com/dingminhua/dsh-connect-workbuddy) | 协议、请求头、设备指纹、DSML 恢复、风险提示与隐私脱敏规则参考（详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)） | MIT |
 | `dsh-workbuddy-connect` | WorkBuddy HTTP/错误码与多账号交互行为参考 | MIT |
 | `workbuddy2api` | DSML 解析与协议行为参考 | MIT |
 | `koffi` | Node.js 原生 FFI 绑定，用于调用 Windows Crypt32 DPAPI | MIT |

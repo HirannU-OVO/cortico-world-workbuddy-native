@@ -502,3 +502,24 @@ test('models tab labels active model as 当前使用中 and manages fallback pri
   assert.equal(savedEntry.spec.model, 'glm-5.3-flash');
   assert.deepEqual(savedEntry.options.fallbackModels, ['hy4flash-free', 'deepseek-v4.1-flash']);
 });
+
+test('credits display rounds noisy floats cleanly to at most two decimal places', async t => {
+  const data = panelFixture();
+  data.snapshot.accounts[0].credits = {
+    total: 1234.56789012,
+    expiringSoon: 10.129999999999,
+    resettingSoon: 0.1 + 0.2,
+    nearestExpiryMs: Date.now() + 3_600_000,
+    asOf: new Date().toISOString(),
+  };
+  const panel = await mountPanel(t, route(data));
+  const rendered = descendants(panel.root)
+    .filter(node => node.tagName !== 'pre' && node.tagName !== 'code')
+    .map(node => node.textContent)
+    .join('\n');
+  assert.match(rendered, /1,234\.57/);
+  assert.match(rendered, /10\.43 积分/);
+  assert.match(rendered, /积分 1234\.57/);
+  assert.match(rendered, /72h 风险：10\.43/);
+  assert.doesNotMatch(rendered, /1234\.5678|10\.4299|0\.30000/);
+});

@@ -103,6 +103,13 @@ function formatExpiry(ms, now = Date.now()) {
   return stamp;
 }
 
+function formatCredits(value, { locale = false, fallback = '未知' } = {}) {
+  const num = Number(value);
+  if (value === null || value === undefined || value === '' || !Number.isFinite(num)) return fallback;
+  const rounded = Math.round((num + Number.EPSILON) * 100) / 100;
+  return locale ? rounded.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : String(rounded);
+}
+
 // ============================================================================
 // Pure-JS Offline QR Code Generator (ISO/IEC 18004, Versions 1..14, ECC Level L)
 // Zero network calls, renders crisp inline <svg>.
@@ -655,11 +662,11 @@ const panel = {
 
       const creditCol = h('div', 'wb-stack');
       const cr = row.credits ?? {};
-      creditCol.append(h('strong', null, '积分 ' + (cr.total ?? '未知')));
+      creditCol.append(h('strong', null, '积分 ' + formatCredits(cr.total)));
       const riskTotal = (cr.expiringSoon ?? 0) + (cr.resettingSoon ?? 0);
       if (riskTotal > 0) {
         const dl = Math.min(cr.nearestExpiryMs ?? Infinity, cr.nearestResetMs ?? Infinity);
-        creditCol.append(h('span', 'wb-badge is-warn', '72h 风险：' + riskTotal + (Number.isFinite(dl) ? '（' + formatDuration(dl - now) + '后）' : '')));
+        creditCol.append(h('span', 'wb-badge is-warn', '72h 风险：' + formatCredits(riskTotal) + (Number.isFinite(dl) ? '（' + formatDuration(dl - now) + '后）' : '')));
       }
       if (cr.partial || cr.stale) creditCol.append(h('small', 'wb-muted', cr.stale ? '待刷新' : '部分积分'));
 
@@ -1018,7 +1025,7 @@ const panel = {
       for (const [bk, bl] of [['compensation', '补偿'], ['gift', '礼包']]) {
         const b = act?.[bk];
         const bText = !b ? bl + '：未读' : b.state !== 'known' ? bl + '：' + stateText(b.state)
-          : b.claimed ? bl + '：已领' : b.active ? bl + '：可领' + (b.creditNum != null ? ' +' + b.creditNum : '') : bl + '：无';
+          : b.claimed ? bl + '：已领' : b.active ? bl + '：可领' + (b.creditNum != null ? ' +' + formatCredits(b.creditNum) : '') : bl + '：无';
         benCol.append(h('span', 'wb-badge ' + (b?.active && !b?.claimed ? 'is-promo' : b?.claimed ? 'is-ok' : ''), bText));
       }
 
@@ -1043,7 +1050,7 @@ const panel = {
     });
 
     const progressCard = card('tasks', '近期领取记录与待核验流水', '保留幂等键与领取核验状态，防止超时重复领取。');
-    const progressTable = paged(progressCard, ['账号 / 奖励', '结果', '最近操作', '获得积分'], '还没有领取记录', '完成签到或领奖后，可在这里查看逐项结果与待核验状态。', row => [aliasFor(row.accountId) + ' / ' + ({ checkin: '签到', growth: '成长奖励', growthActivity: '成长活跃', compensation: '补偿', gift: '赠礼' }[row.kind] ?? '奖励') + (row.tier ? ' ' + row.tier : ''), statusBadge(row.status), time(row.lastAttemptAt), String(row.creditGranted ?? '未确认')]);
+    const progressTable = paged(progressCard, ['账号 / 奖励', '结果', '最近操作', '获得积分'], '还没有领取记录', '完成签到或领奖后，可在这里查看逐项结果与待核验状态。', row => [aliasFor(row.accountId) + ' / ' + ({ checkin: '签到', growth: '成长奖励', growthActivity: '成长活跃', compensation: '补偿', gift: '赠礼' }[row.kind] ?? '奖励') + (row.tier ? ' ' + row.tier : ''), statusBadge(row.status), time(row.lastAttemptAt), formatCredits(row.creditGranted, { fallback: '未确认' })]);
 
     const priceCard = card('tasks', '模型倍率与促销明细', '显示当前操作账号的原始倍率与促销活动表。'), priceStateText = h('p', 'wb-muted'); priceCard.append(priceStateText);
     const priceActions = actions(priceCard);
@@ -1645,7 +1652,7 @@ const panel = {
     function renderTarget() {
       if (!snapshot) return;
       const account = snapshot.accounts?.find(row => row.id === accountTarget.value);
-      creditText.textContent = account ? '当前账号「' + safeText(account.alias) + '」：积分 ' + (account.credits?.total ?? '未知') + ' · 更新于 ' + time(account.credits?.asOf) + (account.credits?.lastError ? ' · 最近刷新失败，请查看明细' : '') : '添加账号后可刷新积分。';
+      creditText.textContent = account ? '当前账号「' + safeText(account.alias) + '」：积分 ' + formatCredits(account.credits?.total) + ' · 更新于 ' + time(account.credits?.asOf) + (account.credits?.lastError ? ' · 最近刷新失败，请查看明细' : '') : '添加账号后可刷新积分。';
       const models = [...new Map((snapshot.catalogs ?? []).filter(row => row.accountId === accountTarget.value).flatMap(row => row.models).map(row => [row.id, row])).values()];
       options(known, models.map(row => [row.id, row.displayName || row.id]), '从本账号已读目录选择', model.value);
       options(fallbackPick, models.filter(row => row.id !== activeModelId() && !fallbackModels.includes(row.id)).map(row => [row.id, row.displayName || row.id]), '从目录选择备选模型', fallbackPick.value);
@@ -1682,9 +1689,9 @@ const panel = {
           earliestDeadline = Math.min(earliestDeadline, c.nearestExpiryMs ?? Infinity, c.nearestResetMs ?? Infinity);
         }
       }
-      summaryBoxes.get('credits').val.textContent = knownCreditsCount ? totalCredits.toLocaleString() : '未知';
+      summaryBoxes.get('credits').val.textContent = knownCreditsCount ? formatCredits(totalCredits, { locale: true }) : '未知';
       summaryBoxes.get('credits').sub.textContent = '统计范围：' + knownCreditsCount + ' / ' + scopeAccounts.length + ' 个已读取积分账号';
-      summaryBoxes.get('atRisk').val.textContent = riskCredits > 0 ? riskCredits.toLocaleString() + ' 积分' : '无预警';
+      summaryBoxes.get('atRisk').val.textContent = riskCredits > 0 ? formatCredits(riskCredits, { locale: true }) + ' 积分' : '无预警';
       summaryBoxes.get('atRisk').sub.textContent = riskCredits > 0 && Number.isFinite(earliestDeadline)
         ? '最近将于 ' + formatDuration(earliestDeadline - now) + ' 后过期/重置'
         : '72 小时内无即将过期/重置积分';
