@@ -1,0 +1,11 @@
+: Offline recording of R/src/shim.ts chat chunk contract, synthetic identities only.
+data: {"id":"fixture-response","model":"fixture-model","choices":[{"index":0,"delta":{"role":"assistant","content":"你好，"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"world"},"finish_reason":null}],"usage":{"prompt_tokens":10,"completion_tokens":3,"total_tokens":13}}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}}}
+
+data: {"choices":[],"credit":0}
+
+data: [DONE]
+

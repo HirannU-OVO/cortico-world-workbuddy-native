@@ -1,0 +1,9 @@
+: R/src/shim.ts:899-914 native tool-call pass-through contract; artificial call id and payload.
+data: {"id":"fixture-tools","model":"fixture-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"fixture-call","type":"function","function":{"name":"mock","arguments":"{\"args\":\"{\\\"emotion\\\":"}}]},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\\"happy\\\"}\",\"text\":\"{\\\"keep\\\":true}\"}"}}]},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
+
+data: [DONE]
+

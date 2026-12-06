@@ -1,0 +1,92 @@
+{
+  "name": "cortico-world-workbuddy-native",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "【警示：含 WorkBuddy 非官方接口方案，多号或高频调用可能触发风控，导致账号受限甚至封禁，风险自负】WorkBuddy 原生 World 扩展与配套 Provider 控制核心：DPAPI 加密账号池、扫码登录、防失联模型降级与每日任务。",
+  "os": [
+    "win32"
+  ],
+  "license": "MIT",
+  "author": "HirannU",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HirannU-OVO/cortico-world-workbuddy-native.git"
+  },
+  "homepage": "https://github.com/HirannU-OVO/cortico-world-workbuddy-native#readme",
+  "bugs": {
+    "url": "https://github.com/HirannU-OVO/cortico-world-workbuddy-native/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/main/index.js",
+  "types": "./dist/main/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/main/index.d.ts",
+      "default": "./dist/main/index.js"
+    },
+    "./provider": {
+      "types": "./dist/main/provider.d.ts",
+      "default": "./dist/main/provider.js"
+    }
+  },
+  "keywords": [
+    "cortico-world",
+    "workbuddy"
+  ],
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "WorkBuddy 管理台",
+    "describe": "describe.json",
+    "webUiClient": "dist/webui.js",
+    "webUiStyle": "dist/webui.css",
+    "tags": [
+      "unofficial-api",
+      "requires-key",
+      "external-setup",
+      "experimental",
+      "requires-extension"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "WorkBuddy 管理台",
+        "description": "【警示：含 WorkBuddy 非官方接口方案，多号或高频调用可能触发风控，导致账号受限甚至封禁，风险自负】WorkBuddy 原生账号池、扫码登录、防失联模型降级与任务管理台。"
+      },
+      "en": {
+        "displayName": "WorkBuddy 管理台",
+        "description": "[Warning: uses non-official WorkBuddy APIs; multi-account or high-frequency calls may trigger risk control and suspend or ban accounts; use at your own risk] WorkBuddy native account pool, offline QR sign-in, priority fallback and task console."
+      }
+    },
+    "icon": "./icon.png"
+  },
+  "files": [
+    "dist",
+    "describe.json",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/AI-INSTALL.md",
+    "docs/install-without-host-patch.md",
+    "docs/model-config-boundary.md",
+    "icon.png"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "test:mutation": "node scripts/mutation.mjs",
+    "check:pii": "node scripts/check-pii.mjs",
+    "release:local": "node scripts/release.mjs",
+    "check:archives": "node scripts/archives.mjs",
+    "test:acceptance": "node scripts/acceptance.mjs",
+    "prepack": "npm run build && npm run check:pii"
+  },
+  "dependencies": {
+    "koffi": "2.14.1"
+  },
+  "allowScripts": {
+    "koffi@2.14.1": true
+  }
+}
