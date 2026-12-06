@@ -1,8 +1,8 @@
 {
   "name": "cortico-provider-workbuddy-native",
-  "version": "0.1.0-dev9",
+  "version": "0.1.0-dev10",
   "type": "module",
-  "description": "WorkBuddy native text/tool Provider for Cortico: in-Core DPAPI vault, native chat/SSE, model catalogue. Loads as a standalone provider extension; requires no host source patch.",
+  "description": "【两个包都要装：本 Provider 包 + cortico-world-workbuddy-native，版本一致】WorkBuddy native text/tool Provider for Cortico: in-Core DPAPI vault, native chat/SSE, model catalogue. Requires no host source patch.",
   "license": "MIT",
   "author": "HirannU",
   "repository": {
@@ -38,6 +38,6 @@
     "LICENSE"
   ],
   "dependencies": {
-    "cortico-world-workbuddy-native": "0.1.0-dev9"
+    "cortico-world-workbuddy-native": "0.1.0-dev10"
   }
 }

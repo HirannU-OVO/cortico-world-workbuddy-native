@@ -1,8 +1,8 @@
 {
   "name": "cortico-world-workbuddy-native",
-  "version": "0.1.0-dev9",
+  "version": "0.1.0-dev10",
   "type": "module",
-  "description": "In-process WorkBuddy World and explicitly assembled Cortico Provider.",
+  "description": "【两个包都要装：本主包 + cortico-provider-workbuddy-native，版本一致】In-process WorkBuddy World and explicitly assembled Cortico Provider.",
   "license": "MIT",
   "author": "HirannU",
   "repository": {

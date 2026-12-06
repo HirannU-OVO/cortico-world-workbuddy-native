@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## `0.1.0-dev10`
+
+### 文档
+- README 开头与包简介写明**两个包都要装**（`cortico-world-workbuddy-native` + `cortico-provider-workbuddy-native`，版本一致），给出市场按钮与命令行两种装法；说明只装一个会缺什么、装完需重启、不需要改宿主源码。
+
 ## Unreleased (`0.1.0-dev8`)
 
 ### 新增

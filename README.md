@@ -1,6 +1,19 @@
-# cortico-world-workbuddy-native（`0.1.0-dev8`）
+# cortico-world-workbuddy-native（`0.1.0-dev10`）
 
-> **配套双包说明**：本扩展由 **`cortico-world-workbuddy-native`**（主包，World API 6）与 **`cortico-provider-workbuddy-native`**（薄 Provider 入口包，精确锁定同版本主包）共同组成。**两包必须保持版本一致并同步安装启用**；无需修改任何 Coopanion / Cortico 宿主源码。
+## ⚠️ 这是两个包，两个都要装
+
+本扩展由 **`cortico-world-workbuddy-native`**（主包，World API 6，世界面板与工具）与 **`cortico-provider-workbuddy-native`**（Provider 包，让模型选择器里出现 WorkBuddy 供应商）共同组成。Coopanion 只加载扩展目录 `package.json` 里**直接声明**的包，装一个不会自动带上另一个，所以：
+
+- **在市场里**：分别对 `cortico-world-workbuddy-native` 和 `cortico-provider-workbuddy-native` 各点一次「安装」，版本选同一个。
+- **在命令行**（Coopanion 的 `extensions/` 目录下）：
+
+  ```bash
+  pnpm add cortico-world-workbuddy-native@0.1.0-dev10 cortico-provider-workbuddy-native@0.1.0-dev10
+  ```
+
+- 两个包版本必须一致，装完重启 Coopanion。
+- 只装主包：面板和工具在，但模型选择器里没有 WorkBuddy 供应商；只装 Provider：反过来。
+- 无需修改任何 Coopanion / Cortico 宿主源码——官方明确禁止改宿主，本插件坚持不改。
 >
 > **🤖 用 AI 助手一键帮你装？** 直接把 [`docs/AI-INSTALL.md`](docs/AI-INSTALL.md) 喂给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor 等），让它按规范自动完成检查、构建、部署与自检。
 
